@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load bootstrap3 %}
+{% block title %}Manage Registration State{% endblock %}
+{% block content %}
+  <h2>Manage Registration State</h2>
+  <form method="post">{% csrf_token %}
+    {{ form.errors }}
+    {{ form.non_field_errors }}
+    {% bootstrap_form form %}
+    {% buttons %}
+      <button type="submit" class="btn btn-primary">Save</button>
+    {% endbuttons %}
+  </form>
+ 
+{% endblock %}

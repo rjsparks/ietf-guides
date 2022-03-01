@@ -9,7 +9,7 @@ from django.core import mail
 from django.contrib.auth.models import User
 
 from .utils import encode_email
-from .models import Guide, Participant, Match, Language, YEARS_MORETHANTEN, YNM_YES, ATTEND_TWO, ATTEND_THREE, GEND_NOPREF
+from .models import Guide, Participant, Match,  YEARS_MORETHANTEN, YNM_YES, ATTEND_TWO, GEND_NOPREF, RegistrationState, REGISTRATION_OPEN, REGISTRATION_CLOSED, REGISTRATION_FULL
 from .factories import GuideFactory, ParticipantFactory, MatchFactory, LanguageFactory, AreaFactory
 
 class GuidesTests(TestCase):
@@ -21,15 +21,30 @@ class GuidesTests(TestCase):
 
     def test_index(self):
         url = reverse('guides.views.index', kwargs=dict())
-        r = self.client.get(url)
-        self.assertEqual(r.status_code, 200)
 
+        phrases = { 
+            REGISTRATION_OPEN:"If you are a newcomer",
+            REGISTRATION_CLOSED:"currently closed",
+            REGISTRATION_FULL:"currently full",
+        }
+
+        for test_state in phrases.keys():
+            RegistrationState.set_system_state(test_state)
+            r = self.client.get(url)
+            for phrase_state, phrase in phrases.items():
+                if test_state == phrase_state:
+                    self.assertContains(r, phrase, msg_prefix=f'When registration is {test_state}')
+                else:
+                    self.assertNotContains(r, phrase, msg_prefix=f'When registration is {test_state}')
+
+        # logged in management page
         logged_in = self.client.login(username='testuser',password='password')
         self.assertTrue(logged_in)
         r = self.client.get(url)
         self.assertEqual(r.status_code, 302)
         r = self.client.get(r.url)
         self.assertEqual(r.status_code, 200)
+
 
 
     def test_become_guide(self):

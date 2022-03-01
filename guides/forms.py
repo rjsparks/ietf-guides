@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Guide, Participant, Match, YNM_YES
+from .models import Guide, Participant, Match, YNM_YES, RegistrationState
 from django.template.loader import render_to_string
 
 
@@ -10,6 +10,8 @@ class EmailForm(forms.Form):
 GuideForm = forms.modelform_factory(Guide,exclude=['email',], widgets={'language':forms.CheckboxSelectMultiple(),'areas':forms.CheckboxSelectMultiple(),})
 
 ParticipantForm = forms.modelform_factory(Participant,exclude=['email',], widgets={'areas':forms.CheckboxSelectMultiple(),})
+
+RegistrationStateForm = forms.modelform_factory(RegistrationState,exclude=[])
 
 class MatchForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):

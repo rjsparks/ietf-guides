@@ -9,16 +9,27 @@ from django.http import Http404
 from django.template.loader import render_to_string
 from django.contrib.auth.decorators import login_required
 
-from .models import Guide, Participant, Match, YNM_YES
+from .models import Guide, Participant, Match, RegistrationState, YNM_YES
 from .utils import encode_email, decode_hash
-from .forms import EmailForm, GuideForm, ParticipantForm, MatchForm, MatchEmailForm
+from .forms import EmailForm, GuideForm, ParticipantForm, MatchForm, MatchEmailForm, RegistrationStateForm
 
+@login_required
+def manage_registration_state(request):
+    instance = RegistrationState.objects.first()
+    if request.method == 'POST':
+        form = RegistrationStateForm(request.POST,instance=instance)
+        if form.is_valid():
+            form.save()
+            return redirect(reverse('guides.views.index'))
+    else:
+        form = RegistrationStateForm(instance=instance)
+    return render(request,'guides/manage_registration_state.html', dict(form=form))    
 
 def index(request):
     if request.user.is_authenticated:
         return redirect('guides.views.matcher_index')
     else:
-        return render(request, 'guides/index.html', {})
+        return render(request, 'guides/index.html', dict(state=RegistrationState.get_system_state()))
 
 @login_required
 def matcher_index(request):
@@ -30,7 +41,8 @@ def matcher_index(request):
     stats['guides_unused'] = Guide.objects.exclude(match__isnull=False).count()
     stats['guides_matched_but_willing'] = \
         Guide.objects.filter(match__isnull=False, multiple_guided=YNM_YES).count()
-    return render(request, 'guides/matcher_index.html',dict(stats=stats))
+    system_status = RegistrationState.get_system_state()
+    return render(request, 'guides/matcher_index.html',dict(stats=stats, system_status=system_status))
 
 def become_guide(request):
     if request.method == 'POST':
