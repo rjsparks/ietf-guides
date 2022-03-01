@@ -2,7 +2,12 @@
 
 from django.db import migrations, models
 
+def forward(apps, schema_editor):
+    RegistrationState = apps.get_model('guides','RegistrationState')
+    RegistrationState.objects.create(system_state='OPEN')
 
+def reverse(apps, schema_editor):
+    pass
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -16,4 +21,5 @@ class Migration(migrations.Migration):
                 ('system_state', models.CharField(choices=[('OPEN', 'Registration is open'), ('CLOSED', 'Registration is closed'), ('FULL', 'Registration is full')], default='OPEN', max_length=32, primary_key=True, serialize=False, verbose_name='Registration State')),
             ],
         ),
+        migrations.RunPython(forward, reverse),
     ]
